@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能体确认卡片组件库 · 演示页</title>
+  <link rel="stylesheet" href="./confirm-card.css" />
+  <style>
+    /* ========= 演示页布局样式（与组件库本体解耦） ========= */
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", sans-serif;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .section {
+      margin-bottom: 34px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .event-banner {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      font-size: 13px;
+      color: #1e40af;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>智能体确认卡片组件库</h1>
+        <p>纯 HTML + CSS + JS · 涵盖风险等级标签、批准/拒绝/查看详情按钮与全部交互状态</p>
+      </div>
+      <button id="resetAllBtn" class="cc-btn cc-btn-detail" type="button">↺ 重置交互演示</button>
+    </header>
+
+    <!-- 1. 风险等级标签单独展示 -->
+    <section class="section">
+      <h2 class="section-title">1. 风险等级标签（低 / 中 / 高）</h2>
+      <div class="badge-row">
+        <span class="cc-risk-badge cc-risk-low">低风险 · 只读操作</span>
+        <span class="cc-risk-badge cc-risk-medium">中风险 · 修改或导出</span>
+        <span class="cc-risk-badge cc-risk-high">高风险 · 删除或覆盖</span>
+      </div>
+    </section>
+
+    <!-- 2. 可交互组件演示 -->
+    <section class="section">
+      <h2 class="section-title">2. 交互演示区（可点击批准 / 拒绝 / 查看详情）</h2>
+      <div id="interactiveGrid" class="card-grid"></div>
+      <div id="eventBanner" class="event-banner">操作回调日志：请点击上方任意卡片按钮查看效果。</div>
+    </section>
+
+    <!-- 3. 全状态静态一览 -->
+    <section class="section">
+      <h2 class="section-title">3. 组件状态一览（已批准 / 已拒绝 / 详情默认展开）</h2>
+      <div id="stateGrid" class="card-grid"></div>
+    </section>
+  </div>
+
+  <script src="./confirm-card.js"></script>
+  <script>
+    const interactiveGrid = document.getElementById("interactiveGrid");
+    const stateGrid = document.getElementById("stateGrid");
+    const eventBanner = document.getElementById("eventBanner");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+
+    function logEvent(message) {
+      const now = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+      eventBanner.textContent = `[${now}] ${message}`;
+    }
+
+    // 渲染 3 张可交互卡片（覆盖低、中、高风险）
+    const interactiveCards = [
+      {
+        title: "读取项目 README 并生成摘要",
+        description: "仅执行只读分析，不会修改或删除任何本地文件。",
+        risk: "low",
+        details: "tool: read_file\npath: ./README.md\nmode: read-only"
+      },
+      {
+        title: "覆盖导出汇总报表 report.csv",
+        description: "目标路径已存在同名文件，继续操作将覆盖原有数据。",
+        risk: "medium",
+        details: "tool: write_file\ntarget: ./exports/report.csv\noverwrite: true"
+      },
+      {
+        title: "永久清空临时缓存目录",
+        description: "此操作不可撤销，请确认目录内没有需要保留的草稿。",
+        risk: "high",
+        details: "tool: delete_directory\ntarget: C:\\Users\\demo\\AppData\\Local\\Temp\\agent_cache\nrecoverable: false"
+      }
+    ].map((cfg) =>
+      createConfirmCard(interactiveGrid, {
+        ...cfg,
+        onApprove: (item) => logEvent(`已批准「${item.title}」（${item.risk} 风险）`),
+        onReject: (item) => logEvent(`已拒绝「${item.title}」，操作已拦截。`)
+      })
+    );
+
+    // 重置按钮：把上面 3 张交互卡片恢复成待确认状态
+    resetAllBtn.addEventListener("click", () => {
+      interactiveCards.forEach((c) => c.reset());
+      logEvent("已重置全部交互卡片为待确认状态。");
+    });
+
+    // 渲染 3 张不同预设状态的展示卡片
+    createConfirmCard(stateGrid, {
+      title: "发送周报邮件给项目组",
+      description: "已通过人工确认，正在执行发送。",
+      risk: "medium",
+      status: "approved",
+      details: "tool: gmail_send\nrecipients: team@example.com\nsubject: 本周项目进度"
+    });
+
+    createConfirmCard(stateGrid, {
+      title: "删除旧版本备份文件夹",
+      description: "用户已拒绝本次高风险操作。",
+      risk: "high",
+      status: "rejected",
+      details: "tool: delete_directory\ntarget: ./backup_2025"
+    });
+
+    createConfirmCard(stateGrid, {
+      title: "安装依赖包并更新配置文件",
+      description: "默认展开详情状态示例，方便查看参数内容。",
+      risk: "low",
+      expandDetails: true,
+      details: "tool: run_command\ncommand: npm install --save-dev eslint\ntimeout: 30s"
+    });
+  </script>
+</body>
+</html>

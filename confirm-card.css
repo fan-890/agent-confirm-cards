@@ -1,0 +1,223 @@
+/* ========= 智能体确认卡片组件库样式 ========= */
+:root {
+  --cc-bg: #ffffff;
+  --cc-border: #e5e7eb;
+  --cc-text: #111827;
+  --cc-muted: #6b7280;
+  --cc-surface: #f9fafb;
+
+  /* 主题操作色 */
+  --cc-primary: #2563eb;
+  --cc-primary-hover: #1d4ed8;
+  --cc-danger: #dc2626;
+  --cc-danger-hover: #b91c1c;
+
+  /* 风险等级三色：低(绿) / 中(橙) / 高(红) */
+  --cc-risk-low-bg: #ecfdf5;
+  --cc-risk-low-text: #047857;
+  --cc-risk-low-border: #a7f3d0;
+
+  --cc-risk-mid-bg: #fffbeb;
+  --cc-risk-mid-text: #b45309;
+  --cc-risk-mid-border: #fde68a;
+
+  --cc-risk-high-bg: #fef2f2;
+  --cc-risk-high-text: #b91c1c;
+  --cc-risk-high-border: #fecaca;
+
+  --cc-radius: 14px;
+  --cc-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+/* ---------- 卡片容器 ---------- */
+.cc-card {
+  background: var(--cc-bg);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius);
+  padding: 18px 20px;
+  box-shadow: var(--cc-shadow);
+  transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+  color: var(--cc-text);
+}
+
+.cc-card:hover {
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09);
+}
+
+/* 根据风险等级给左侧加一条醒目色条 */
+.cc-card[data-risk="low"]    { border-left: 4px solid #10b981; }
+.cc-card[data-risk="medium"] { border-left: 4px solid #f59e0b; }
+.cc-card[data-risk="high"]   { border-left: 4px solid #ef4444; }
+
+/* 已处理状态的弱化外观 */
+.cc-card.is-approved {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.cc-card.is-rejected {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+/* ---------- 头部：标题 + 风险标签 ---------- */
+.cc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cc-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cc-desc {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--cc-muted);
+  line-height: 1.6;
+}
+
+/* ---------- 风险等级标签 ---------- */
+.cc-risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.cc-risk-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.cc-risk-low {
+  background: var(--cc-risk-low-bg);
+  color: var(--cc-risk-low-text);
+  border-color: var(--cc-risk-low-border);
+}
+.cc-risk-low::before { background: #10b981; }
+
+.cc-risk-medium {
+  background: var(--cc-risk-mid-bg);
+  color: var(--cc-risk-mid-text);
+  border-color: var(--cc-risk-mid-border);
+}
+.cc-risk-medium::before { background: #f59e0b; }
+
+.cc-risk-high {
+  background: var(--cc-risk-high-bg);
+  color: var(--cc-risk-high-text);
+  border-color: var(--cc-risk-high-border);
+}
+.cc-risk-high::before { background: #ef4444; }
+
+/* ---------- 可展开详情面板 ---------- */
+.cc-details {
+  display: none;
+  background: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.cc-details.open {
+  display: block;
+}
+
+/* ---------- 底部操作栏 ---------- */
+.cc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.cc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 按钮通用样式 */
+.cc-btn {
+  appearance: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--cc-border);
+  background: #ffffff;
+  color: var(--cc-text);
+  transition: background 0.15s, border-color 0.15s, transform 0.08s;
+}
+
+.cc-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.cc-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 批准按钮（主色） */
+.cc-btn-approve {
+  background: var(--cc-primary);
+  border-color: var(--cc-primary);
+  color: #ffffff;
+}
+.cc-btn-approve:hover:not(:disabled) {
+  background: var(--cc-primary-hover);
+}
+
+/* 拒绝按钮（危险红） */
+.cc-btn-reject {
+  background: #ffffff;
+  border-color: #fca5a5;
+  color: var(--cc-danger);
+}
+.cc-btn-reject:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: var(--cc-danger);
+}
+
+/* 查看详情按钮（次要按钮） */
+.cc-btn-detail {
+  background: #f9fafb;
+  color: #374151;
+}
+.cc-btn-detail:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+/* 状态文本提示 */
+.cc-status-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cc-muted);
+}
+
+.cc-card.is-approved .cc-status-text { color: #059669; }
+.cc-card.is-rejected .cc-status-text { color: #dc2626; }
